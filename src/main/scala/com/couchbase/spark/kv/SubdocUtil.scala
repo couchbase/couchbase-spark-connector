@@ -45,8 +45,6 @@ private[couchbase] object SubdocUtil {
   case object Increment extends SubdocOperation { val name = "increment" }
   case object Decrement extends SubdocOperation { val name = "decrement" }
 
-  private val MaxSpecs = 16
-
   private val SupportedOps: Set[SubdocOperation] = Set(
     Insert,
     Upsert,
@@ -170,11 +168,8 @@ private[couchbase] object SubdocUtil {
     val nonSpecialCols =
       schema.fields.filter(f => f.name != idFieldName && !casFieldNameOpt.contains(f.name))
 
-    if (nonSpecialCols.length > MaxSpecs) {
-      throw new IllegalArgumentException(
-        s"Sub-document operations support maximum $MaxSpecs specs but ${nonSpecialCols.length} columns provided"
-      )
-    }
+    // No limit on the number of specs here: the server's limit is configurable (MB-63734),
+    // so we let the SDK and the server enforce it.
 
     nonSpecialCols.foreach { field =>
       val colName  = field.name
