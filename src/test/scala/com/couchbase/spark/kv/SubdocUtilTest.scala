@@ -39,15 +39,13 @@ class SubdocUtilTest {
   private val casField = "__META_CAS"
 
   @Test
-  def `fails when more than 16 specs`(): Unit = {
+  def `allows more than 16 specs`(): Unit = {
+    // The server limit is configurable (MB-63734), so the connector must not enforce 16 itself.
     val fields = (1 to 17).map(i => StructField(s"upsert:path$i", StringType, nullable = true)) :+
       StructField(idField, StringType, nullable = false)
     val schema = StructType(fields)
 
-    val ex = assertThrows(classOf[IllegalArgumentException], () =>
-      SubdocUtil.validate(schema, idField, Some(casField))
-    )
-    assertTrue(ex.getMessage.contains("maximum 16"))
+    SubdocUtil.validate(schema, idField, Some(casField))
   }
 
   @Test
