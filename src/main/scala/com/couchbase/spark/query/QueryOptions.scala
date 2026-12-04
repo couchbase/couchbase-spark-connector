@@ -122,12 +122,14 @@ object QueryOptions {
     * As an example, if partitionColumn is set to "id", partitionLowerBound is 0, partitionUpperBound is 1000, and
     * partitionCount is 3, then the multiple queries would look similar to this:
     *
-    * SELECT [...] WHERE [...] AND id < 334
-    * SELECT [...] WHERE [...] AND (id >= 334 AND id < 667)
-    * SELECT [...] WHERE [...] AND id >= 667
+    * SELECT [...] WHERE [...] AND (id < 333 OR id IS NULL)
+    * SELECT [...] WHERE [...] AND (id >= 333 AND id < 667)
+    * SELECT [...] WHERE [...] AND (id >= 667)
     *
     * The chosen partitionColumn must support the SQL comparison operators "<" and ">=".
-    * Any results where partitionColumn is null or otherwise not matched by those operators, will not be included.
+    * Results where partitionColumn is null are placed into the first partition.  Results where it is missing (the
+    * document does not have the field) will not be included.  This is so that the first partition can still use a
+    * standard index on partitionColumn, which does not store documents that lack the field.
     *
     * partitionColumn is inserted into the query verbatim and is not escaped, so it must not be built from untrusted
     * input.

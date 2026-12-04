@@ -226,6 +226,28 @@ class QueryPartitioningIntegrationTest extends SparkOperationalSimpleTest {
     assertEquals(Seq("airport::ord"), ids)
   }
 
+  // VIE's partition value is null, so it can't be compared with any bound, and goes into the first partition along
+  // with FRA and SFO (4 runways).  Previously it was missing from every partition.
+  @Test
+  def nullValuesGoIntoFirstPartition(): Unit = {
+    val partitions = spark.read
+      .format("couchbase.query")
+      .option(QueryOptions.Scope, testResources.scopeName)
+      .option(QueryOptions.Collection, testResources.collectionName)
+      .option(QueryOptions.ScanConsistency, QueryOptions.RequestPlusScanConsistency)
+      .option(QueryOptions.PartitionColumn, "CASE WHEN iata = \"VIE\" THEN NULL ELSE runways END")
+      .option(QueryOptions.PartitionLowerBound, "1")
+      .option(QueryOptions.PartitionUpperBound, "8")
+      .option(QueryOptions.PartitionCount, "2")
+      .load()
+      .rdd
+      .glom()
+      .collect()
+      .map(_.map(_.getAs[String]("__META_ID")).toSeq.sorted)
+      .toSeq
+    assertEquals(Seq(Seq("airport::fra", "airport::sfo", "airport::vie"), Seq("airport::ord")), partitions)
+  }
+
   def partitionedQuery(
       lowerBound: Long,
       upperBound: Long,

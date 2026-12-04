@@ -132,7 +132,11 @@ class QueryBatch(
         if (uBound == null) {
           lBound
         } else if (lBound == null) {
-          s"$uBound"
+          // Null values fail every comparison, so the first partition also takes them (as Spark's JDBC source does).
+          // Missing values are deliberately not included: `IS MISSING` stops the first partition using a standard
+          // index on the column, as such indexes don't store documents that lack the field, and it would do a full
+          // scan instead.
+          s"$uBound OR $column IS NULL"
         } else {
           s"$lBound AND $uBound"
         }
