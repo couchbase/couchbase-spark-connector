@@ -26,7 +26,7 @@ val operationalSdkVersion   = "3.13.0"
 // Latest here https://docs.couchbase.com/java-analytics-sdk/current/project-docs/analytics-sdk-release-notes.html
 val enterpriseAnalyticsSdkVersion   = "1.1.0"
 // Latest here https://mvnrepository.com/artifact/com.couchbase.client/dcp-client
-val dcpVersion   = "0.58.0"
+val dcpVersion   = "0.59.0"
 
 scalacOptions += "-feature"
 
