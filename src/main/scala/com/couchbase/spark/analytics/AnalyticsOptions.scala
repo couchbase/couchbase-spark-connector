@@ -45,6 +45,9 @@ object AnalyticsOptions {
 
   /** Option Key: a Analytics N1QL expression which acts as an additional filter on every analytics
     * query, including schema inference.
+    *
+    * This is inserted into the query verbatim and is not escaped, so it must not be built from
+    * untrusted input.
     */
   val Filter = "filter"
 

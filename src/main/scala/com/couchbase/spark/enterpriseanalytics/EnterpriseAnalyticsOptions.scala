@@ -32,6 +32,9 @@ object EnterpriseAnalyticsOptions {
 
   /** Option Key: a SQL++ expression which acts as an additional filter on every columnar query,
     * including schema inference.
+    *
+    * This is inserted into the query verbatim and is not escaped, so it must not be built from
+    * untrusted input.
     */
   val Filter = "filter"
 

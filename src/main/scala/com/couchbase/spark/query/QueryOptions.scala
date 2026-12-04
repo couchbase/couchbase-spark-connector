@@ -50,6 +50,9 @@ object QueryOptions {
     * filter the dataset. For example "type = 'airport'", but can be as complex as needed. This
     * filter is always AND-combined with any filters that get pushed down from spark when actually
     * performing the query.
+    *
+    * This is inserted into the query verbatim and is not escaped, so it must not be built from
+    * untrusted input.
     */
   val Filter = "filter"
 
@@ -125,6 +128,9 @@ object QueryOptions {
     *
     * The chosen partitionColumn must support the SQL comparison operators "<" and ">=".
     * Any results where partitionColumn is null or otherwise not matched by those operators, will not be included.
+    *
+    * partitionColumn is inserted into the query verbatim and is not escaped, so it must not be built from untrusted
+    * input.
     *
     * partitionLowerBound and partitionUpperBound do not bound or limit the results, they simply choose how many results
     * are in each partition.
