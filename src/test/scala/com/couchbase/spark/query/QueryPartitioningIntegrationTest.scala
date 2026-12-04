@@ -226,6 +226,12 @@ class QueryPartitioningIntegrationTest extends SparkOperationalSimpleTest {
     assertEquals(Seq("airport::ord"), ids)
   }
 
+  // Previously a single partition produced a null WHERE clause.
+  @Test
+  def singlePartition(): Unit = {
+    assertEquals(4, readDocumentsFromCollectionHelper(1, 8, 1))
+  }
+
   def partitionedQuery(
       lowerBound: Long,
       upperBound: Long,
