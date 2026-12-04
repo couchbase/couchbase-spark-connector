@@ -141,7 +141,9 @@ class QueryBatch(
           s"$lBound AND $uBound"
         }
       // Will apply the limit to each partition, but this is ok as Spark will also re-apply the limit at the global level
-      ans += QueryInputPartition(schema, filters, locations, aggregations, Some(QueryPartitionBound(lBoundValue, uBoundValue, whereClause)), limit)
+      // With a single partition there are no bounds, so whereClause is null
+      val bound = Option(whereClause).map(QueryPartitionBound(lBoundValue, uBoundValue, _))
+      ans += QueryInputPartition(schema, filters, locations, aggregations, bound, limit)
       i = i + 1
     }
 

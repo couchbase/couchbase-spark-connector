@@ -226,6 +226,12 @@ class QueryPartitioningIntegrationTest extends SparkOperationalSimpleTest {
     assertEquals(Seq("airport::ord"), ids)
   }
 
+  // Previously a single partition produced a null WHERE clause.
+  @Test
+  def singlePartition(): Unit = {
+    assertEquals(4, readDocumentsFromCollectionHelper(1, 8, 1))
+  }
+
   // VIE's partition value is null, so it can't be compared with any bound, and goes into the first partition along
   // with FRA and SFO (4 runways).  Previously it was missing from every partition.
   @Test
