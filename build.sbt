@@ -79,7 +79,7 @@ dependencyOverrides ++= Seq(
 )
 
 // Latest here https://mvnrepository.com/artifact/com.couchbase.client/dcp-client
-val dcpVersion   = "0.58.0"
+val dcpVersion   = "0.59.0"
 
 scalacOptions += "-feature"
 
